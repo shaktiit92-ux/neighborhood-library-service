@@ -1,0 +1,176 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║               🚀 NEIGHBORHOOD LIBRARY SERVICE - QUICK STARTUP                  ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+❌ YOU'RE SEEING: "This site can't be reached - ERR_CONNECTION_REFUSED"
+
+✅ SOLUTION: Start 3 services in order (in 3 separate terminals)
+
+════════════════════════════════════════════════════════════════════════════════════
+
+📍 PROJECT LOCATION: /Users/shakti/Documents/Numini-assignment-shakti
+
+════════════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Start PostgreSQL (run once, in any terminal)
+─────────────────────────────────────────────────────
+brew services start postgresql@14
+
+════════════════════════════════════════════════════════════════════════════════════
+
+TERMINAL 1 - Python gRPC Server (Port 50051)
+─────────────────────────────────────────────────────
+cd /Users/shakti/Documents/Numini-assignment-shakti
+bash START_1_PYTHON_SERVER.sh
+
+OR manually:
+source .venv/bin/activate
+cd neighborhood-library-service/backend
+python server/main.py
+
+✅ WAIT FOR: "gRPC server is running on port 50051..."
+⚠️  KEEP THIS TERMINAL OPEN
+
+════════════════════════════════════════════════════════════════════════════════════
+
+TERMINAL 2 - Node.js API Gateway (Port 3000)
+─────────────────────────────────────────────────────
+cd /Users/shakti/Documents/Numini-assignment-shakti
+bash START_2_NODE_GATEWAY.sh
+
+OR manually:
+cd neighborhood-library-service/gateway
+node app.js
+
+✅ WAIT FOR: "API Gateway is running on http://localhost:3000"
+⚠️  KEEP THIS TERMINAL OPEN
+
+════════════════════════════════════════════════════════════════════════════════════
+
+TERMINAL 3 - React Frontend (Port 3001)
+─────────────────────────────────────────────────────
+cd /Users/shakti/Documents/Numini-assignment-shakti
+bash START_3_REACT_FRONTEND.sh
+
+OR manually:
+cd neighborhood-library-service/frontend
+NODE_OPTIONS=--openssl-legacy-provider npm start
+
+✅ WAIT FOR: "Compiled successfully!"
+✅ Browser opens automatically at: http://localhost:3001
+
+════════════════════════════════════════════════════════════════════════════════════
+
+🎯 SERVICE STATUS CHECK (in another terminal)
+─────────────────────────────────────────────────────
+lsof -i :50051  # Python gRPC Server
+lsof -i :3000   # Node.js Gateway
+lsof -i :3001   # React Frontend
+
+════════════════════════════════════════════════════════════════════════════════════
+
+🌐 OPEN IN BROWSER
+─────────────────────────────────────────────────────
+http://localhost:3001
+
+✅ You should see:
+   • Header: "📚 Neighborhood Library Service"
+   • Purple gradient background
+   • "List Books" section
+   • "Create Book" form
+   • "Borrow Book" form
+
+════════════════════════════════════════════════════════════════════════════════════
+
+🧪 TEST - CREATE A BOOK
+─────────────────────────────────────────────────────
+1. Enter Title: "The Great Gatsby"
+2. Enter Author: "F. Scott Fitzgerald"
+3. Enter ISBN: "978-0-7432-7356-5"
+4. Click "Create Book"
+5. Expect: ✅ Green success message
+
+════════════════════════════════════════════════════════════════════════════════════
+
+🔗 API ENDPOINTS (Direct REST calls)
+─────────────────────────────────────────────────────
+
+CREATE BOOK:
+curl -X POST http://localhost:3000/api/books \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Test","author":"Author","isbn":"123"}'
+
+CREATE MEMBER:
+curl -X POST http://localhost:3000/api/members \
+  -H "Content-Type: application/json" \
+  -d '{"name":"John","contact_info":"john@example.com"}'
+
+BORROW BOOK:
+curl -X POST http://localhost:3000/api/borrow \
+  -H "Content-Type: application/json" \
+  -d '{"member_id":1,"book_id":1}'
+
+════════════════════════════════════════════════════════════════════════════════════
+
+❌ TROUBLESHOOTING
+─────────────────────────────────────────────────────
+
+Q: "Port 50051 already in use"
+A: Kill the process: lsof -ti:50051 | xargs kill -9
+
+Q: "EADDRINUSE: address already in use :::3000"
+A: Kill the process: lsof -ti:3000 | xargs kill -9
+
+Q: "EADDRINUSE: address already in use :::3001"
+A: Kill the process: lsof -ti:3001 | xargs kill -9
+
+Q: Python server shows "ModuleNotFoundError"
+A: Make sure you activated the venv: source .venv/bin/activate
+
+Q: React shows blank page
+A: 1) Check browser console (F12)
+   2) Make sure Terminal 2 (Node gateway) is running
+   3) Verify Terminal 1 shows gRPC running
+   4) Reload browser (Cmd+Shift+R)
+
+Q: "Cannot connect to gRPC server"
+A: Make sure Terminal 1 (Python) is running and shows:
+   "gRPC server is running on port 50051..."
+
+════════════════════════════════════════════════════════════════════════════════════
+
+⚠️  IMPORTANT RULES
+─────────────────────────────────────────────────────
+
+1. Start services in ORDER: Python → Node → React
+2. Keep all 3 terminals OPEN (don't close them)
+3. Check for ERROR MESSAGES in each terminal
+4. If a port says "already in use", kill it first
+5. React shows "Compiled successfully!" when ready
+6. Use Ctrl+C to STOP a service (press once)
+
+════════════════════════════════════════════════════════════════════════════════════
+
+📊 SERVICE MAP
+─────────────────────────────────────────────────────
+
+BROWSER (http://localhost:3001)
+        ↓ (React asks)
+GATEWAY (http://localhost:3000)
+        ↓ (REST to gRPC)
+gRPC SERVER (localhost:50051)
+        ↓ (SQL queries)
+DATABASE (postgresql://library_user:password@localhost:5432/library)
+
+════════════════════════════════════════════════════════════════════════════════════
+
+✅ EVERYTHING SHOULD WORK NOW!
+
+For detailed help, read:
+  → START_HERE.md (in project root)
+  → QUICK_START.md (for setup details)
+  → README.md (for full documentation)
+
+════════════════════════════════════════════════════════════════════════════════════

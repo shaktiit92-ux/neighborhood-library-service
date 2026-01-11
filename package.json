@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.3",
+    "express": "^5.2.1",
+    "google-protobuf": "^4.0.1",
+    "grpc-tools": "^1.13.1"
+  }
+}
